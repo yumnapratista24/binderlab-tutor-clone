@@ -5,7 +5,9 @@ import ConversationPage from '~/pages/c/[cid].vue'
 import { mockTutorApi } from './tutor-api'
 import { MOCK_BOT_ID, openingMessage, tutorClasses } from '../fixtures/mock-tutor-api'
 
-const { sessionState } = vi.hoisted(() => ({ sessionState: { signedIn: true } }))
+const { sessionState } = vi.hoisted(() => ({ sessionState: { signedIn: true, wide: false } }))
+
+mockNuxtImport('useIsWideWeb', () => () => ref(sessionState.wide))
 
 mockNuxtImport('useSession', () => () => {
   const session = ref(sessionState.signedIn ? { access_token: 'jwt-abc', user: { email: 's@x.id' } } : null)
@@ -27,6 +29,7 @@ afterEach(() => {
   disposers.forEach(d => d())
   disposers = []
   sessionState.signedIn = true
+  sessionState.wide = false
 })
 
 async function until(check: () => boolean, ms = 2000) {
@@ -73,6 +76,18 @@ describe('/c/[cid]', () => {
     await until(() => api.calls.length > 0 && reads.length === 1)
     expect(reads).toEqual(['Bearer jwt-abc'])
     for (const call of api.calls) expect(call.authorization).toBe('Bearer jwt-abc')
+  })
+
+  it('drops the back link when the chat sits in the wide right panel', async () => {
+    sessionState.wide = true
+    const cid = 'mock-md1'
+    common(cid)
+    const api = mockTutorApi(cid, { messages: () => [openingMessage(cid)] })
+    disposers.push(api.dispose)
+    const w = await mountSuspended(ConversationPage, { route: `/c/${cid}` })
+    disposers.push(() => w.unmount())
+    await until(() => w.find('[data-testid="navbar-primary"]').exists())
+    expect(w.find('a[aria-label="Kembali"]').exists()).toBe(false)
   })
 
   it('404 shows "Sesi tidak ditemukan" with a link home', async () => {

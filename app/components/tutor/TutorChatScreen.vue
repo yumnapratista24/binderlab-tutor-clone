@@ -39,7 +39,7 @@ defineExpose({ chat, tutor })
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col bg-white">
+  <div class="flex h-dvh flex-col bg-white wide:h-auto wide:min-h-0 wide:flex-1">
     <slot name="above" />
     <TutorNavbar
       :agent="props.agent"

@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { useQuery } from '@tanstack/vue-query'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import ChatStatus from '~/components/tutor/ChatStatus.vue'
 import TutorChatScreen from '~/components/tutor/TutorChatScreen.vue'
 import type { Agent } from '~/lib/tutor/agent-message'
-import { isMap, maps, pick, str } from '~/lib/tutor/dart'
+import { maps } from '~/lib/tutor/dart'
 import { errorStatus, networkErrorMessage } from '~/lib/tutor/send-error'
 import { synthesizeTutorAgents, tutorClassFromJson } from '~/lib/tutor/sessions'
 
-definePageMeta({ layout: 'chat' })
+definePageMeta({ layout: 'student' })
 useSeoMeta({ robots: 'noindex, nofollow' })
 
 const route = useRoute()
@@ -15,6 +15,8 @@ const { t } = useI18n()
 const { api } = useApi()
 const { whenReady } = useSession()
 const cid = computed(() => String(route.params.cid ?? ''))
+const wide = useIsWideWeb()
+const queryClient = useQueryClient()
 
 const authed = ref(false)
 
@@ -24,15 +26,7 @@ const tutors = useQuery({
   enabled: authed
 })
 
-const conversation = useQuery({
-  queryKey: computed(() => ['agent-conversation', cid.value]),
-  queryFn: async () => {
-    const data: unknown = await api(`/api/v3/ai-agents/conversations/${encodeURIComponent(cid.value)}`)
-    const body = isMap(data) ? data : {}
-    return { botId: str(pick(body, ['bot_id', 'botId'])), title: str(body.title) }
-  },
-  enabled: authed
-})
+const conversation = useAgentConversationMeta(cid, authed)
 
 const agent = computed<Agent | null>(() => {
   const conv = conversation.data.value
@@ -58,7 +52,9 @@ onMounted(async () => {
     return
   }
   authed.value = true
-  api(`/api/v3/ai-agents/conversations/${encodeURIComponent(cid.value)}/read`, { method: 'PUT', body: {} }).catch(() => undefined)
+  api(`/api/v3/ai-agents/conversations/${encodeURIComponent(cid.value)}/read`, { method: 'PUT', body: {} })
+    .then(() => queryClient.invalidateQueries({ queryKey: ['agent-conversations'] }))
+    .catch(() => undefined)
 })
 </script>
 
@@ -77,6 +73,6 @@ onMounted(async () => {
     :action-label="t('student.commonTryAgain')"
     @action="conversation.refetch()"
   />
-  <TutorChatScreen v-else-if="ready && agent" :key="cid" :conversation-id="cid" :agent="agent" back-to="/" />
+  <TutorChatScreen v-else-if="ready && agent" :key="cid" :conversation-id="cid" :agent="agent" :back-to="wide ? null : '/'" />
   <ChatStatus v-else state="loading" />
 </template>

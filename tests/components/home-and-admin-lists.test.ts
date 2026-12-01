@@ -10,6 +10,7 @@ import { observedStudentFromJson } from '~/lib/admin/observer'
 const h = vi.hoisted(() => ({ navigate: vi.fn(async () => undefined) }))
 
 mockNuxtImport('navigateTo', () => h.navigate)
+mockNuxtImport('useIsWideWeb', () => () => ref(false))
 mockNuxtImport('useSession', () => () => ({
   session: ref({ access_token: 'jwt', user: { email: 'a@x.id' } }),
   ready: ref(true),

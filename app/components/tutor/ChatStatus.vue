@@ -9,7 +9,7 @@ const emit = defineEmits<{ action: [] }>()
 </script>
 
 <template>
-  <div class="flex min-h-dvh flex-col items-center justify-center gap-3 bg-white p-6 text-center" :data-testid="`status-${props.state}`">
+  <div class="flex min-h-dvh flex-col items-center justify-center gap-3 bg-white p-6 text-center wide:min-h-0 wide:flex-1" :data-testid="`status-${props.state}`">
     <AppSpinner v-if="props.state === 'loading'" />
     <template v-else>
       <p class="max-w-sm text-text-secondary">{{ props.message }}</p>

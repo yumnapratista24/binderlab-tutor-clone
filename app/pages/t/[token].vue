@@ -56,18 +56,22 @@ onMounted(resolveToken)
 </script>
 
 <template>
-  <ChatStatus v-if="state === 'loading'" state="loading" />
-  <ChatStatus v-else-if="state === 'invalid'" state="message" :message="t('student.standalone.token.invalid')" />
-  <ChatStatus
-    v-else-if="state === 'error'"
-    state="message"
-    :message="errorText"
-    :action-label="t('student.commonTryAgain')"
-    @action="resolveToken"
-  />
-  <TutorChatScreen v-else-if="resolved" :conversation-id="resolved.conversationId" :agent="resolved.agent">
-    <template #above>
-      <SessionBar />
-    </template>
-  </TutorChatScreen>
+  <div class="wide:flex wide:h-dvh wide:justify-center wide:bg-secondary wide:p-(--canvas-padding)" data-testid="solo-canvas">
+    <div class="wide:flex wide:min-h-0 wide:w-full wide:max-w-(--solo-panel-max-width) wide:flex-col wide:overflow-hidden wide:rounded-(--panel-radius) wide:bg-white">
+      <ChatStatus v-if="state === 'loading'" state="loading" />
+      <ChatStatus v-else-if="state === 'invalid'" state="message" :message="t('student.standalone.token.invalid')" />
+      <ChatStatus
+        v-else-if="state === 'error'"
+        state="message"
+        :message="errorText"
+        :action-label="t('student.commonTryAgain')"
+        @action="resolveToken"
+      />
+      <TutorChatScreen v-else-if="resolved" :conversation-id="resolved.conversationId" :agent="resolved.agent">
+        <template #above>
+          <SessionBar />
+        </template>
+      </TutorChatScreen>
+    </div>
+  </div>
 </template>

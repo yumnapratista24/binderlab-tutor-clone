@@ -21,6 +21,7 @@
   "commonTryAgain": "Try again",
   "commonBack": "Back",
   "aiTutorBadge": "AI Tutor",
+  "aiSelectAnAgent": "Select an agent",
   "aiAgentsLoadFailed": "Couldn’t load your agents.",
   "agentConversationsLoadFailed": "Couldn’t load chats.",
   "agentConversationsLoadMoreFailed": "Couldn’t load more chats.",

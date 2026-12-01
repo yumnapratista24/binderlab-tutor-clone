@@ -20,6 +20,7 @@ commonCopiedToClipboard
 commonTryAgain
 commonBack
 aiTutorBadge
+aiSelectAnAgent
 aiAgentsLoadFailed
 agentConversationsLoadFailed
 agentConversationsLoadMoreFailed

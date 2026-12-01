@@ -21,6 +21,7 @@
   "commonTryAgain": "Coba lagi",
   "commonBack": "Kembali",
   "aiTutorBadge": "AI Tutor",
+  "aiSelectAnAgent": "Pilih agent",
   "aiAgentsLoadFailed": "Daftar agent Kakak tidak bisa dimuat.",
   "agentConversationsLoadFailed": "Chat tidak bisa dimuat.",
   "agentConversationsLoadMoreFailed": "Chat berikutnya tidak bisa dimuat.",
