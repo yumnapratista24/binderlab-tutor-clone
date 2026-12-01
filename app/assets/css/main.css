@@ -1,0 +1,47 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./markdown.css";
+
+html,
+body {
+  font-family: var(--font-ui);
+  color: var(--text-primary);
+  background: var(--white);
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 120ms ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.toast-enter-active,
+.toast-leave-active {
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+
+  .toast-enter-from,
+  .toast-leave-to {
+    transform: none;
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "bot_id": "bot-tutor-1",
+  "owner_id": "REPLACED_BY_TEST",
+  "external_class_id": "class-fis-10a",
+  "title": "Ulangan Bab 3",
+  "class_label": "Fisika 10A",
+  "campus_ref": "campus-1",
+  "assessment": { "id": "asm-1", "title": "Ulangan Bab 3", "published_at": "2026-11-20T03:00:00.000Z" },
+  "teacher_name": "Bu Sari",
+  "course_name": "Fisika",
+  "session": {
+    "session_ref": "sess-1",
+    "policy": { "max_turns": 3, "attempt_ceiling": 6, "idle_days": 14 },
+    "close_loop_q_verification": true,
+    "topics": [
+      {
+        "topic_id": "t-1",
+        "topic_label": "Hukum Newton",
+        "topic_order": 0,
+        "checkpoints": [
+          {
+            "gap_id": "lab-gap-1",
+            "checkpoint_id": "cp-1",
+            "checkpoint_label": "Hukum II Newton",
+            "descriptor": "menjelaskan hubungan gaya, massa, dan percepatan",
+            "assessment_mastery": "gap",
+            "topic_miss_summary": "Kamu belum menghubungkan gaya dengan percepatan.",
+            "source_questions": [
+              { "question_id": "q-1", "question_prompt": "Mengapa benda bermassa besar lebih sulit dipercepat?", "answer_reference": "a = F/m" }
+            ],
+            "weak_source_refs": [
+              { "question_id": "q-1", "question_prompt": "Mengapa benda bermassa besar lebih sulit dipercepat?", "score": 1, "criterion_feedback": "Belum menyebut F = m a." }
+            ],
+            "student_answer": "karena berat",
+            "criterion_feedback": "Belum menyebut F = m a."
+          },
+          {
+            "gap_id": "lab-gap-2",
+            "checkpoint_id": "cp-2",
+            "checkpoint_label": "Hukum III Newton",
+            "descriptor": "menjelaskan pasangan gaya aksi-reaksi",
+            "assessment_mastery": "gap",
+            "topic_miss_summary": "Kamu belum menghubungkan gaya dengan percepatan.",
+            "source_questions": [
+              { "question_id": "q-2", "question_prompt": "Apa pasangan gaya saat kamu mendorong tembok?", "answer_reference": null }
+            ],
+            "weak_source_refs": [],
+            "student_answer": "tidak ada",
+            "criterion_feedback": null
+          }
+        ]
+      },
+      {
+        "topic_id": "t-2",
+        "topic_label": "Energi",
+        "topic_order": 1,
+        "checkpoints": [
+          {
+            "gap_id": "lab-gap-3",
+            "checkpoint_id": "cp-3",
+            "checkpoint_label": "Energi kinetik",
+            "descriptor": "menghitung energi kinetik",
+            "assessment_mastery": "mastered",
+            "topic_miss_summary": null,
+            "source_questions": [
+              { "question_id": "q-3", "question_prompt": "Hitung energi kinetik bola 2 kg yang bergerak 3 m/s.", "answer_reference": "9 J" }
+            ],
+            "weak_source_refs": [],
+            "student_answer": "9 J",
+            "criterion_feedback": null
+          }
+        ]
+      }
+    ]
+  },
+  "opening_message": {
+    "content": "Halo! Hasil Ulangan Bab 3 sudah keluar.",
+    "metadata": {
+      "kind": "binderlab_report_card",
+      "session_ref": "sess-1",
+      "submission_id": "sub-1",
+      "assessment": {
+        "title": "Ulangan Bab 3",
+        "class_label": "Fisika 10A",
+        "teacher_name": "Bu Sari",
+        "course_name": "Fisika",
+        "graded_at": "2026-11-20T04:00:00.000Z",
+        "score": 62,
+        "max_score": 100
+      },
+      "topics": []
+    }
+  },
+  "observers": ["teacher-1"],
+  "teacher_binder_user_id": "teacher-1"
+}

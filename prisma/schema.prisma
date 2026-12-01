@@ -1,0 +1,254 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum BotKind {
+  AI_AGENT
+}
+
+// enum ModelProvider dihapus (rev 5): satu provider; model = slug OpenRouter "vendor/name" (String)
+enum AgentMessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum AgentMessageStatus {
+  COMPLETE
+  PENDING
+  FAILED
+}
+
+enum AgentConversationPurpose {
+  CHAT
+}
+
+enum LlmCallRole {
+  REPLY
+  JUDGE
+  VERIFY
+}
+
+// SINGLETON: tepat satu baris, id = env TUTOR_BOT_ID (== binderlab-api BINDER_TUTOR_BOT_ID). File migrasi SQL TIDAK bisa
+// membaca env, jadi seed dilakukan oleh `BotRepository.ensureSeeded()` + `LlmProfileRepository.ensureDefault()` (upsert
+// idempoten) yang dipanggil `server/plugins/00.seed.ts` saat boot DAN oleh `prisma db seed` (`prisma/seed.ts`) di pipeline
+// deploy. Boot gagal (exit 1) bila TUTOR_BOT_ID kosong. Tabel dipertahankan demi kemiripan skema dan FK.
+model Bot {
+  id           String    @id // bukan cuid(): nilai dari env
+  name         String
+  username     String    @unique
+  avatar       String?
+  description  String?   @db.Text
+  systemPrompt String?   @map("system_prompt") @db.Text // persona ("soul") — satu-satunya yang masuk prompt
+  kind         BotKind   @default(AI_AGENT)
+  isActive     Boolean   @default(true) @map("is_active")
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(6) // selalu NULL; dipertahankan agar binderlab-auth bisa di-copy
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  aiConversations AgentConversation[]
+  classTutors     ClassTutor[]
+
+  @@map("bots")
+}
+
+model AgentConversation {
+  id            String                   @id @default(cuid())
+  botId         String                   @map("bot_id")
+  ownerId       String                   @map("owner_id") // handoff.owner_id == students.id (FK ke students, bukan auth.users)
+  title         String?
+  lastMessageAt DateTime?                @map("last_message_at") @db.Timestamptz(6)
+  unreadCount   Int                      @default(0) @map("unread_count")
+  lastReadAt    DateTime?                @map("last_read_at")
+  purpose       AgentConversationPurpose @default(CHAT)
+  createdAt     DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  bot               Bot                 @relation(fields: [botId], references: [id], onDelete: Cascade)
+  student           Student             @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  messages          AgentMessage[]
+  tutorConversation TutorConversation?
+  llmCalls          LlmCall[]
+  observerReads     TutorObserverRead[]
+
+  @@index([botId, ownerId])
+  @@index([ownerId, lastMessageAt(sort: Desc)])
+  @@map("agent_conversations")
+}
+
+model AgentMessage {
+  id             String             @id @default(cuid())
+  conversationId String             @map("conversation_id")
+  role           AgentMessageRole
+  content        String             @db.Text
+  ciphertext     String?            @db.Text
+  encryptionData Json?              @map("encryption_data")
+  status         AgentMessageStatus @default(COMPLETE)
+  metadata       Json?
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  conversation AgentConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt(sort: Desc)])
+  @@map("agent_messages")
+}
+
+// SQL-only (migration): CREATE INDEX agent_messages_pending_assistant_idx ON agent_messages(created_at)
+//   WHERE role='ASSISTANT' AND status='PENDING';   -- untuk sweep PENDING macet (sama binderr_be)
+
+// Identitas mahasiswa. `id` = owner_id yang dikirim binderlab-api (dibuat oleh user-lookup/handoff, stabil, ada
+// SEBELUM akun). `auth_user_id` = auth.users.id Supabase, diisi saat klaim (§5.6). `email` dinormalisasi lower/trim.
+model Student {
+  id            String              @id @default(cuid())
+  email         String              @unique
+  authUserId    String?             @unique @map("auth_user_id") @db.Uuid // bukan FK ke auth.users (skema Supabase-owned)
+  displayName   String?             @map("display_name")
+  claimedAt     DateTime?           @map("claimed_at") @db.Timestamptz(6)
+  mergedIntoId  String?             @map("merged_into_id") // diisi saat merge ganti-email (§5.6); handoff ke id ini dialihkan
+  firstSeenAt   DateTime            @default(now()) @map("first_seen_at") @db.Timestamptz(6)
+  lastSeenAt    DateTime            @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  conversations AgentConversation[]
+
+  @@map("students")
+}
+
+// agent_conversations.owner_id → students.id (FK, Restrict). Admin "students" membaca tabel ini.
+
+model ClassTutor {
+  id              String   @id @default(cuid())
+  externalClassId String   @unique @map("external_class_id")
+  botId           String   @map("bot_id")
+  classLabel      String   @map("class_label")
+  status          String   @default("active") // active | archived
+  campusRef       String?  @map("campus_ref")
+  teacherName     String?  @map("teacher_name")
+  courseName      String?  @map("course_name")
+  assignedAt      DateTime @default(now()) @map("assigned_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  bot                Bot                 @relation(fields: [botId], references: [id], onDelete: Cascade)
+  tutorConversations TutorConversation[]
+  assessments        TutorAssessment[]
+
+  @@index([botId, status])
+  @@map("class_tutors")
+}
+
+model TutorAssessment {
+  id                   String              @id @default(cuid())
+  classTutorId         String              @map("class_tutor_id")
+  externalAssessmentId String              @map("external_assessment_id")
+  label                String
+  publishedAt          DateTime?           @map("published_at") @db.Timestamptz(6)
+  classTutor           ClassTutor          @relation(fields: [classTutorId], references: [id], onDelete: Cascade)
+  tutorConversations   TutorConversation[]
+
+  @@unique([classTutorId, externalAssessmentId])
+  @@map("tutor_assessments")
+}
+
+model TutorConversation {
+  id                String    @id @default(cuid())
+  conversationId    String    @unique @map("conversation_id")
+  classTutorId      String    @map("class_tutor_id")
+  sessionRef        String?   @unique @map("session_ref")
+  gaps              Json      @default("[]")
+  version           Int       @default(0)
+  status            String    @default("active") // active | completed | archived | superseded  (tanpa "completing")
+  tutorAssessmentId String?   @map("tutor_assessment_id")
+  tokenVersion      Int       @default(0) @map("token_version") // BARU: rotasi tautan siswa (§8.1)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  completedAt       DateTime? @map("completed_at") @db.Timestamptz(6)
+
+  conversation    AgentConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  classTutor      ClassTutor        @relation(fields: [classTutorId], references: [id], onDelete: Restrict)
+  tutorAssessment TutorAssessment?  @relation(fields: [tutorAssessmentId], references: [id], onDelete: NoAction)
+  events          TutorEvent[]
+
+  @@index([classTutorId])
+  @@map("tutor_conversations")
+}
+
+model TutorEvent {
+  id                  String            @id @default(cuid())
+  tutorConversationId String            @map("tutor_conversation_id")
+  gapId               String            @map("gap_id") // externalGapId (binderlab_gap_id ?? gap_id), sama seperti payload lama
+  seq                 Int // dari stampGapEvents (`gap.event_seq`, per gap)
+  type                String // attempt_submitted | judged | ... (tutorEvents.ts:16-26)
+  actor               String // tutor | student | judge | system
+  payload             Json              @default("{}") // mis. { reason } pada disputed, { verdict, missing_elements, confidence } pada judged
+  occurredAt          DateTime          @map("occurred_at") @db.Timestamptz(6)
+  tutorConversation   TutorConversation @relation(fields: [tutorConversationId], references: [id], onDelete: Cascade)
+
+  @@unique([tutorConversationId, gapId, seq]) // seq PER GAP (`gap.event_seq`, tutorEvents.ts:206), bukan per percakapan
+  @@index([tutorConversationId, occurredAt])
+  @@map("tutor_events")
+}
+
+model TutorObserverRead {
+  authUserId     String            @map("auth_user_id")
+  conversationId String            @map("conversation_id")
+  lastReadAt     DateTime?         @map("last_read_at") @db.Timestamptz(6)
+  conversation   AgentConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@id([authUserId, conversationId])
+  @@map("tutor_observer_reads")
+}
+
+model LlmProfile {
+  id                   String   @id @default(cuid())
+  name                 String
+  isDefault            Boolean  @default(false) @map("is_default") // baris seed: tidak bisa dihapus, boleh diedit
+  replyModel           String   @map("reply_model") // slug OpenRouter, mis. "deepseek/deepseek-v4-flash"
+  replyReasoningEffort String?  @map("reply_reasoning_effort") // low | medium | high | null
+  judgeModel           String?  @map("judge_model") // null → pickJudgeModel(reply_model)
+  verifyModel          String?  @map("verify_model") // null → judge
+  isActive             Boolean  @default(false) @map("is_active")
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("llm_profiles")
+}
+
+// SQL-only: CREATE UNIQUE INDEX llm_profiles_one_active ON llm_profiles((true)) WHERE is_active;
+
+model LlmCall {
+  id                String            @id @default(cuid())
+  conversationId    String            @map("conversation_id")
+  messageId         String?           @map("message_id")
+  role              LlmCallRole
+  model             String // slug OpenRouter; kolom provider dihapus (rev 5)
+  upstreamProvider  String?           @map("upstream_provider") // OpenRouter response `provider` (penyedia yang merutekan), untuk audit routing
+  inputTokens       Int?              @map("input_tokens")
+  outputTokens      Int?              @map("output_tokens")
+  cachedInputTokens Int?              @map("cached_input_tokens")
+  reasoningTokens   Int?              @map("reasoning_tokens")
+  costUsd           Decimal?          @map("cost_usd") @db.Decimal(12, 6)
+  latencyMs         Int               @map("latency_ms")
+  status            String // COMPLETE | FAILED
+  estimated         Boolean           @default(false)
+  error             String?
+  createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  conversation      AgentConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@index([createdAt])
+  @@map("llm_calls")
+}
+
+model AdminSession {
+  id          String   @id // sha256 hex of the cookie value
+  csrfToken   String   @map("csrf_token")
+  fingerprint String   @default("")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+
+  @@map("admin_sessions")
+}

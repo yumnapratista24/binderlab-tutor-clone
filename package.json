@@ -1,0 +1,73 @@
+{
+  "name": "binder-tutor",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.27.0",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "typecheck": "nuxt typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:seed": "prisma db seed",
+    "test:e2e": "playwright test"
+  },
+  "prisma": {
+    "seed": "tsx --tsconfig .nuxt/tsconfig.server.json prisma/seed.ts"
+  },
+  "dependencies": {
+    "@floating-ui/vue": "^2.0.1",
+    "@iconify-json/material-symbols": "^1.2.101",
+    "@nuxt/fonts": "^1.2.2",
+    "@nuxt/icon": "^2.6.4",
+    "@nuxtjs/i18n": "^10.7.0",
+    "@prisma/client": "^5.22.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "@tanstack/vue-query": "^5.108.4",
+    "bcryptjs": "^3.0.3",
+    "dompurify": "^3.5.0",
+    "h3": "~1.15.11",
+    "jose": "^6.2.19",
+    "lodash-es": "^4.18.1",
+    "markdown-it": "^15.0.3",
+    "nuxt": "4.7.0",
+    "openai": "^7.66.0",
+    "pino": "^10.4.0",
+    "undici": "^8.14.0",
+    "vue": "^3.5.46",
+    "yup": "^1.7.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.17",
+    "@nuxt/test-utils": "^4.4.0",
+    "@playwright/test": "^1.65.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/lodash-es": "^4.17.12",
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^26.6.11",
+    "@vue/test-utils": "^2.6.0",
+    "happy-dom": "^21.0.4",
+    "msw": "^3.0.8",
+    "pglite-prisma-adapter": "0.3.0",
+    "prisma": "^5.22.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.3.14"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "esbuild",
+      "vue-demi"
+    ]
+  }
+}

@@ -1,0 +1,151 @@
+.md-body {
+  font-family: var(--font-serif-family);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+
+.md-body > :first-child {
+  margin-top: 0;
+}
+
+.md-body > :last-child {
+  margin-bottom: 0;
+}
+
+.md-body p {
+  margin: 0 0 0.75em;
+}
+
+.md-body a {
+  color: var(--chat-link);
+  text-decoration: underline;
+  text-decoration-color: var(--chat-link);
+}
+
+.md-body h1,
+.md-body h2,
+.md-body h3,
+.md-body h4,
+.md-body h5,
+.md-body h6 {
+  margin: 0.9em 0 0.5em;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.md-body h1 {
+  font-size: 1.5em;
+  font-weight: 700;
+}
+
+.md-body h2 {
+  font-size: 1.3em;
+  font-weight: 700;
+}
+
+.md-body h3 {
+  font-size: 1.15em;
+  font-weight: 700;
+}
+
+.md-body h4 {
+  font-size: 1.05em;
+  font-weight: 600;
+}
+
+.md-body h5 {
+  font-size: 1em;
+  font-weight: 600;
+}
+
+.md-body h6 {
+  font-size: 1em;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.md-body strong {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.md-body em {
+  font-style: italic;
+}
+
+.md-body ul,
+.md-body ol {
+  margin: 0 0 0.75em;
+  padding-left: 1.5em;
+}
+
+.md-body ul {
+  list-style: disc;
+}
+
+.md-body ol {
+  list-style: decimal;
+}
+
+.md-body li + li {
+  margin-top: 0.25em;
+}
+
+.md-body code {
+  font-family: var(--font-mono-family);
+  font-size: 0.9em;
+  color: var(--inline-code);
+  background: var(--inline-code-bg);
+  border-radius: 4px;
+  padding: 0.05em 0.3em;
+}
+
+.md-body pre {
+  margin: 0 0 0.75em;
+  padding: 10px 12px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+}
+
+.md-body pre code {
+  background: none;
+  color: var(--text-primary);
+  padding: 0;
+}
+
+.md-body blockquote {
+  margin: 0 0 0.75em;
+  padding-left: 12px;
+  border-left: 3px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.md-body table {
+  border-collapse: collapse;
+  margin: 0 0 0.75em;
+  display: block;
+  overflow-x: auto;
+  font-size: 0.9em;
+}
+
+.md-body th,
+.md-body td {
+  border: 1px solid var(--border-subtle);
+  padding: 6px 10px;
+  text-align: left;
+}
+
+.md-body th {
+  font-weight: 700;
+  background: var(--bg-tertiary);
+}
+
+.md-body hr {
+  border: none;
+  border-top: 1px solid var(--border-subtle);
+  margin: 1em 0;
+}
