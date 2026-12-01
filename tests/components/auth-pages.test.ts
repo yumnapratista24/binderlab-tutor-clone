@@ -98,6 +98,19 @@ describe('register page', () => {
     expect(h.navigate).toHaveBeenCalledWith({ path: '/check-email', query: { email: 'ani@kampus.id' } })
   })
 
+  it('signs straight in and claims when email confirmation is off', async () => {
+    mockMe(200, 0)
+    h.auth.signUp.mockResolvedValue({ data: { user: { identities: [{ id: 'i' }] }, session: { access_token: 't' } }, error: null })
+    const wrapper = await mountSuspended(RegisterPage)
+    await fill(wrapper, valid)
+    await wrapper.find('input[type="checkbox"]').setValue(true)
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    await vi.waitFor(() => expect(h.navigate).toHaveBeenCalledWith('/'))
+    expect(meCalls).toBe(1)
+    expect(h.navigate).not.toHaveBeenCalledWith({ path: '/check-email', query: { email: 'ani@kampus.id' } })
+  })
+
   it('shows the already-registered message with a login link', async () => {
     h.auth.signUp.mockResolvedValue({ data: { user: { identities: [] } }, error: null })
     const wrapper = await mountSuspended(RegisterPage)

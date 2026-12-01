@@ -10,6 +10,7 @@ useSeoMeta({ robots: 'noindex, nofollow' })
 
 const { t } = useI18n()
 const { signUp } = useAuthActions()
+const { completeSignIn } = useAccount()
 
 const form = reactive({ name: '', email: '', password: '', terms: false })
 const touched = reactive({ name: false, email: false, password: false })
@@ -34,6 +35,10 @@ async function submit() {
   try {
     const result = await signUp({ name: form.name, email: form.email, password: form.password })
     if (result.ok) {
+      if ('signedIn' in result && result.signedIn) {
+        await completeSignIn()
+        return
+      }
       await navigateTo({ path: '/check-email', query: { email: form.email.trim() } })
       return
     }

@@ -27,7 +27,7 @@ export function useAuthActions() {
     return await getSupabase()
   }
 
-  async function signUp(input: { name: string, email: string, password: string }): Promise<AuthResult> {
+  async function signUp(input: { name: string, email: string, password: string }): Promise<AuthResult | { ok: true, signedIn: boolean }> {
     const c = await client()
     if (!c) return { ok: false, kind: 'generic' }
     const { data, error } = await c.auth.signUp({
@@ -39,7 +39,7 @@ export function useAuthActions() {
     if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
       return { ok: false, kind: 'emailTaken' }
     }
-    return { ok: true }
+    return { ok: true, signedIn: Boolean(data.session) }
   }
 
   async function signIn(input: { email: string, password: string }): Promise<AuthResult> {
