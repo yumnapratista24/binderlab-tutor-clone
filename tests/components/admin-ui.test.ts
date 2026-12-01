@@ -64,6 +64,16 @@ describe('ModelPicker', () => {
     expect(wrapper.emitted('update:modelValue')!.at(-1)).toEqual(['gpt'])
   })
 
+  it('lists the whole catalog on focus even when a model is already selected', async () => {
+    const wrapper = await mountPicker(catalog.models[0]!.id)
+    const input = wrapper.find('input')
+    await input.trigger('focus')
+    expect(wrapper.findAll('[role="option"]')).toHaveLength(catalog.models.length)
+    await input.setValue('gpt')
+    await new Promise(r => setTimeout(r, 5))
+    expect(wrapper.findAll('[role="option"]')).toHaveLength(1)
+  })
+
   it('selects with the keyboard and closes with Escape', async () => {
     const wrapper = await mountPicker()
     const input = wrapper.find('input')

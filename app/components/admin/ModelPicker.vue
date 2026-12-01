@@ -34,10 +34,18 @@ watch(query, (v) => {
   if (timer !== null) clearTimeout(timer)
   timer = setTimeout(() => (debounced.value = v), props.debounceMs)
 })
-const shown = computed(() => filterCatalog(props.models, debounced.value))
+const typed = ref(false)
+const shown = computed(() => (typed.value ? filterCatalog(props.models, debounced.value) : props.models))
+
+function onFocus(e: FocusEvent) {
+  typed.value = false
+  open.value = true
+  ;(e.target as HTMLInputElement).select()
+}
 
 function onInput(e: Event) {
   const v = (e.target as HTMLInputElement).value
+  typed.value = true
   query.value = v
   emit('update:modelValue', v)
   open.value = true
@@ -45,6 +53,7 @@ function onInput(e: Event) {
 }
 
 function choose(m: CatalogModel) {
+  typed.value = false
   query.value = m.id
   debounced.value = m.id
   emit('update:modelValue', m.id)
@@ -102,7 +111,7 @@ onBeforeUnmount(() => {
       class="block h-11 w-full rounded-xl border bg-white px-3 font-mono text-sm text-text-primary placeholder:font-sans placeholder:text-text-tertiary focus-visible:outline-2 focus-visible:outline-primary"
       :class="props.error ? 'border-danger' : 'border-border-subtle'"
       @input="onInput"
-      @focus="open = true"
+      @focus="onFocus"
       @keydown="onKeydown"
       @blur="onBlur"
     >
