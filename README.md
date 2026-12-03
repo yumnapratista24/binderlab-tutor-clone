@@ -49,3 +49,9 @@ Server code may import `@/lib/...` (resolves to `server/`) as well as `~~/server
 All keys are in `.env.example` and mirrored in `runtimeConfig` (`NUXT_*` / `NUXT_PUBLIC_*`). Prisma CLI reads `DATABASE_URL` and `DIRECT_URL` directly from the environment.
 
 Supabase: set `NUXT_SUPABASE_URL` / `NUXT_PUBLIC_SUPABASE_URL` and `NUXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (the `sb_publishable_...` key from Project Settings -> API Keys). `NUXT_SUPABASE_JWT_SECRET` is optional: only for projects still on the legacy HS256 JWT secret; leave it empty when JWT Signing Keys (ECC/RSA) are used (the server verifies via JWKS).
+
+## Prompt tutor
+
+Lokasi semua prompt, cara mengubahnya, dan catatan untuk riset: [docs/PROMPTS.md](docs/PROMPTS.md).
+
+Manual penggunaan untuk dosen, siswa, dan admin riset: [docs/MANUAL.md](docs/MANUAL.md).
